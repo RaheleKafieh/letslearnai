@@ -515,7 +515,7 @@ document.getElementById("try").querySelectorAll("button").forEach(function(b){
 renderStrip(); renderChips(); renderEntries(); renderWeeks();
 </script>
 <script>
-try{ if("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && location.hostname.slice(-10)==="github.io"){ navigator.serviceWorker.register("sw.js").catch(function(){}); } }catch(e){}
+try{ if("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && /github\.io$/.test(location.hostname)){ navigator.serviceWorker.register("sw.js").catch(function(){}); } }catch(e){}
 </script>
 </body>
 </html>
