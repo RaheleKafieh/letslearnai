@@ -1,0 +1,14 @@
+{
+  "name": "LetsLearnAI",
+  "short_name": "LetsLearnAI",
+  "description": "Find where each topic is taught in AI and Deep Learning 4, with links to slides, workshops and solutions.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1747c4",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

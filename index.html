@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LetsLearnAI</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1747c4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LetsLearnAI">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: search-first subject index on top (each hit links to the exact lecture slide), coursework panel, then one slim card per week. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --ink:#0e1a2b; --muted:#56637a; --line:#d8deea;
+  --accent:#1747c4; --accent-soft:#e3ebff;
+  --t-data:#0b7a75; --t-build:#1747c4; --t-measure:#b45309; --t-trust:#a3244f; --t-tools:#56637a;
+  --t-data-s:#d8f1ef; --t-build-s:#e3ebff; --t-measure-s:#fdebd2; --t-trust-s:#fbe0e9; --t-tools-s:#e8ecf3;
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1220; --surface:#131c2e; --ink:#e8edf7; --muted:#9aa8c2; --line:#26324a;
+    --accent:#7aa2ff; --accent-soft:#1a2748;
+    --t-data:#4fd1c5; --t-build:#7aa2ff; --t-measure:#f6ad55; --t-trust:#f687a8; --t-tools:#9aa8c2;
+    --t-data-s:#10302f; --t-build-s:#1a2748; --t-measure-s:#3a2a12; --t-trust-s:#3d1a28; --t-tools-s:#1e2a40;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1220; --surface:#131c2e; --ink:#e8edf7; --muted:#9aa8c2; --line:#26324a;
+  --accent:#7aa2ff; --accent-soft:#1a2748;
+  --t-data:#4fd1c5; --t-build:#7aa2ff; --t-measure:#f6ad55; --t-trust:#f687a8; --t-tools:#9aa8c2;
+  --t-data-s:#10302f; --t-build-s:#1a2748; --t-measure-s:#3a2a12; --t-trust-s:#3d1a28; --t-tools-s:#1e2a40;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{padding:34px 0 6px}
+.eyebrow{font-family:var(--font-mono);font-size:13px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+h1{font-family:var(--font-display);font-weight:800;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:6px 0 10px;text-wrap:balance}
+.lede{max-width:72ch;color:var(--muted);margin:0 0 16px;font-size:18px}
+.top-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{color:#fff;filter:brightness(1.1)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary,:root:not([data-theme="light"]) .btn.primary:hover{color:#0b1220}}
+:root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .btn.primary:hover{color:#0b1220}
+section{padding:26px 0 4px}
+h2{font-family:var(--font-display);font-size:28px;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 14px;max-width:78ch}
+
+/* week strip */
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x proximity}
+.strip a{flex:0 0 auto;scroll-snap-align:start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:8px 12px;min-width:132px}
+.strip a:hover{border-color:var(--accent);border-top-color:var(--c)}
+.strip b{display:block;font-family:var(--font-mono);font-size:12px;color:var(--c);font-weight:500;letter-spacing:.03em}
+.strip span{display:block;font-size:14px;line-height:1.25;margin-top:2px}
+
+/* search */
+.searchrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.search{flex:1 1 320px;padding:13px 16px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:18px}
+.search:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.count{color:var(--muted);font-size:14px;min-width:120px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--c)}
+.try{color:var(--muted);font-size:14px;margin:0 0 12px}
+.try button{border:0;background:none;color:var(--accent);font:inherit;cursor:pointer;padding:0 2px;text-decoration:underline}
+
+.entries{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.entry{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:6px}
+.entry h3{margin:0;font-family:var(--font-display);font-size:18px;line-height:1.2}
+.entry .grp{font-family:var(--font-mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.entry p{margin:0;font-size:14.5px;color:var(--ink)}
+.refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.ref{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:7px;font-size:13px;text-decoration:none;font-family:var(--font-mono);border:1px solid var(--c);color:var(--ink)}
+.ref.main{background:var(--c);color:#fff;border-color:var(--c);font-weight:500}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ref.main{color:#0b1220}}
+:root[data-theme="dark"] .ref.main{color:#0b1220}
+.ref:hover{filter:brightness(1.12);text-decoration:underline}
+.ref.ws{border-style:dashed;font-family:var(--font-body);color:var(--muted)}
+.noresult{padding:22px;background:var(--surface);border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
+.legend{color:var(--muted);font-size:13.5px;margin:10px 2px 0}
+
+/* coursework */
+.cw{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.cw div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.cw b{display:block;font-family:var(--font-display);font-size:17px;margin-bottom:3px}
+.cw p{margin:0 0 6px;font-size:14.5px}
+.cw .refs{margin-top:4px}
+
+/* weeks */
+.weeks{display:grid;gap:16px;margin-top:6px}
+article.week{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-margin-top:12px}
+article.week:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.wk-head{padding:16px 20px 8px;border-left:6px solid var(--c)}
+.wk-num{font-family:var(--font-mono);font-size:13px;color:var(--c);font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.wk-title{font-family:var(--font-display);font-size:24px;font-weight:800;margin:2px 0 4px;line-height:1.15;text-wrap:balance}
+.wk-meta{color:var(--muted);font-size:14px}
+.wk-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;padding:4px 20px 18px 26px}
+.wk-body h4{font-family:var(--font-mono);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 8px;font-weight:500}
+.wk-body ol,.wk-body ul{margin:0;padding-left:20px}
+.wk-body li{margin:0 0 5px}
+.pg{font-family:var(--font-mono);font-size:12px;color:var(--muted);text-decoration:none;margin-left:6px}
+.pg:hover{color:var(--accent);text-decoration:underline}
+.tier b{font-weight:600}
+.links{display:flex;flex-direction:column;gap:8px}
+.lk{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);font-size:15.5px;background:var(--bg)}
+.lk:hover{border-color:var(--accent)}
+.lk small{margin-left:auto;color:var(--muted);font-size:12px;font-family:var(--font-mono)}
+.lk .k{font-family:var(--font-mono);font-size:11px;font-weight:500;border-radius:5px;padding:2px 6px;min-width:66px;text-align:center;background:var(--accent-soft);color:var(--accent)}
+.lk.ws .k{background:var(--t-data-s);color:var(--t-data)}
+.lk.sol .k{background:var(--t-measure-s);color:var(--t-measure)}
+.lk.off{opacity:.6;cursor:default;border-style:dashed}
+footer{padding:26px 0 56px;color:var(--muted);font-size:14px}
+@media (max-width:560px){.wk-head{padding:14px 14px 6px}.wk-body{padding:4px 14px 16px 20px}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+@media print{.searchrow,.chips,.top-actions,.strip,.try{display:none}body{background:#fff}article.week,.entry{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="eyebrow">ENGI4607 · Durham University · 2026/27</div>
+  <h1>Artificial Intelligence and Deep Learning 4</h1>
+  <p class="lede">Find any subject and jump to the exact lecture slide. Slides, workshops and solutions for every week are below.</p>
+  <div class="top-actions">
+    <a class="btn primary" href="https://blackboard.durham.ac.uk/ultra/courses/_73637_1/outline">Open the Blackboard course</a>
+    <a class="btn" href="#weeks">Weeks, slides and workshops</a>
+    <a class="btn" target="_blank" rel="noopener" href="https://rahelekafieh.github.io/engi4607-slides/Hamilton8_Student_Guide.pdf">Hamilton GPU guide (PDF)</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-label="Week overview">
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <section aria-labelledby="h-find">
+    <h2 id="h-find">Find a subject</h2>
+    <p class="sub">Type what you need, such as lasso, SVM, leakage, threshold, SHAP or learning rate. Each result shows the week and the slide numbers where it is taught. Solid tags are where it is taught. Outlined tags are other weeks that use it again.</p>
+    <div class="searchrow">
+      <input id="q" class="search" type="search" placeholder="Search a subject, a method or a word from the slides" autofocus aria-label="Search subjects" autocomplete="off">
+      <div class="count" id="count" aria-live="polite"></div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by area"></div>
+    <p class="try" id="try">Try: <button type="button">lasso</button> <button type="button">SVM</button> <button type="button">leakage</button> <button type="button">confidence interval</button> <button type="button">dropout</button> <button type="button">PCA</button></p>
+    <div class="entries" id="entries"></div>
+    <p class="legend">Each tag opens that week's lecture slides (PDF) at the slide shown. The number is the PDF page, so it can differ by a few from the number printed on the slide.</p>
+  </section>
+
+  <section aria-labelledby="weeks">
+    <h2 id="weeks">Week by week</h2>
+    <p class="sub">Weeks are released on the Friday before each session. Solutions are released the day after the workshop. Blackboard and Colab links need your Durham sign-in.</p>
+    <div class="weeks" id="weekList"></div>
+  </section>
+</main>
+
+<footer class="wrap">Built from the Blackboard course and the week 1 to 10 lecture slides.</footer>
+
+<script>
+var BB = "https://blackboard.durham.ac.uk/ultra/courses/_73637_1/document/";
+function bb(id){ return BB + id + "?view=content&state=view"; }
+var SLIDES_BB = {1:"_3761278_1",2:"_3762483_1",3:"_3790220_1",4:"_3762564_1",5:"_3762576_1",6:"_3762584_1",7:"_3762593_1",8:"_3762602_1",9:"_3762611_1",H:"_3796254_1"};
+var PAGES="https://rahelekafieh.github.io/engi4607-slides/";
+var PDF_FILE={1:"W01_lecture.pdf",2:"W02_lecture.pdf",3:"W03_lecture_revised.pdf",4:"W04_lecture.pdf",5:"W05_lecture.pdf",6:"W06_lecture.pdf",7:"W07_lecture.pdf",8:"W08_lecture.pdf",9:"W09_lecture.pdf",10:"W10_lecture.pdf",H:"Hamilton8_Student_Guide.pdf"};
+function pdfUrl(w,p){ return PDF_FILE[w] ? PAGES+PDF_FILE[w]+(p?"#page="+parseInt(p,10):"") : "#week-"+w; }
+
+var GROUPS = {
+  data:   {name:"Data and features",             c:"var(--t-data)"},
+  split:  {name:"Splitting and honest testing",  c:"var(--t-measure)"},
+  metric: {name:"Metrics and uncertainty",       c:"var(--t-measure)"},
+  models: {name:"Models and tuning",             c:"var(--t-build)"},
+  nn:     {name:"Neural networks",               c:"var(--t-build)"},
+  images: {name:"Images and CNNs",               c:"var(--t-build)"},
+  unsup:  {name:"Unsupervised and generative",   c:"var(--t-build)"},
+  trust:  {name:"Trust and interpretability",    c:"var(--t-trust)"},
+  tools:  {name:"Course and tools",              c:"var(--t-tools)"}
+};
+
+/* WEEKS */
+var WEEKS = [
+ {n:0, c:"var(--t-data)", short:"Python readiness", title:"Python readiness", data:"Python only, no data set", sections:null, tiers:null,
+  links:[
+   {k:"Workshop", t:"Python readiness check", u:"https://colab.research.google.com/drive/1FWMEUfDAOn9jzreOrPbuTKgS9eLqJ9Yn", cls:"ws"},
+   {k:"Solutions", t:"Python readiness check, solutions", u:"https://colab.research.google.com/drive/1-LMdRGIGNDxde07k_hNGWBYN6GhfPGrs", cls:"sol"},
+   {k:"Workshop", t:"Python catch-up", u:"https://colab.research.google.com/drive/1zKaRNCQBQ00Mo8yjp9M1wzHDrud90Bs7", cls:"ws"},
+   {k:"Solutions", t:"Python catch-up, solutions", u:"https://colab.research.google.com/drive/11rO2v7EqvWssVn5zNHaBRD0CKQUOSe_q", cls:"sol"}
+  ]},
+ {n:1, c:"var(--t-measure)", short:"What ML is, and when to trust it", title:"What machine learning is, and when to trust it", data:"398 cars (fuel use), bearing and pump examples",
+  sections:[["How the module runs, assessment and AI use",4],["What AI, ML and DL are",10],["Where engineers use it",15],["The machine-learning pipeline",21],["Types of learning",26],["When to trust a model",31]],
+  tiers:[["Core (30 min)","load a table, look at it, make one plot"],["Stretch","compare groups, write a loop"],["Challenge","a reusable check, and a question for week 2"]],
+  links:[
+   {k:"Slides", t:"Lecture slides (PDF)", u:pdfUrl(1), sm:"38 slides"},
+   {k:"Workshop", t:"Workshop", u:"https://colab.research.google.com/drive/1BTsuPlCDvYsq53D9Pc_JlT8q1cF-ITyY", cls:"ws"},
+   {k:"Solutions", t:"Solutions", u:"https://colab.research.google.com/drive/1HoRcBFEJG64OT_4bIVH_QRnA0wB8kwAp", cls:"sol"}
+  ]},
+ {n:2, c:"var(--t-measure)", short:"Splitting data honestly", title:"Splitting data honestly", data:"cars, 1,030 concrete test rows from 427 mixes",
+  sections:[["One split is a lottery",3],["Shuffle before you split",9],["Cross-validation",13],["When a random split lies",19],["The test set is spent once",27],["Choosing between options",30]],
+  tiers:[["Core","split, shuffle, cross-validate, split on groups, re-test last week's cars"],["Stretch","report the spread, one grouped hold-out split"],["Challenge","which models are hit hardest, and a question for week 3"]],
+  links:[
+   {k:"Slides", t:"Lecture slides (PDF)", u:pdfUrl(2), sm:"35 slides"},
+   {k:"Workshop", t:"Workshop", u:"https://colab.research.google.com/drive/1DEzongFsMKs_E80SqXZYcJ2aitlAPy1y", cls:"ws"},
+   {k:"Solutions", t:"Solutions", u:"https://colab.research.google.com/drive/1QX9X2AlMm-Jtn-tLt1NVyuv9Vz-nyhUl", cls:"sol"}
+  ]},
+ {n:3, c:"var(--t-measure)", short:"Metrics and confidence intervals", title:"Metrics and confidence intervals", data:"AI4I 2020 predictive maintenance, 10,000 machines",
+  sections:[["One number is never enough",3],["Interpreting a positive result",10],["Thresholds, ROC and AUC",17],["When one class is rare",25],["Confidence intervals",30],["Choosing a metric is a judgement",36]],
+  tiers:[["Core","the four boxes, the four numbers, move the threshold, then a bootstrap interval"],["Stretch","the precision-recall score, and an interval on recall"],["Challenge","a broken notebook with four planted faults from weeks 1 to 3"]],
+  links:[
+   {k:"Slides", t:"Lecture slides, revised (PDF)", u:pdfUrl(3), sm:"39 slides"},
+   {k:"Workshop", t:"Workshop", u:"https://colab.research.google.com/drive/1i5ftD-81YKJztBaiBLptdG90x3JH1g7Q", cls:"ws"},
+   {k:"Solutions", t:"Solutions", u:"https://colab.research.google.com/drive/1kuGN_GoWPkx5JdAmWw4E08PyRGtzXGII", cls:"sol"}
+  ]},
+ {n:4, c:"var(--t-data)", short:"Regression and feature engineering", title:"Linear regression and feature engineering", data:"the 398 cars again, predicting miles per gallon",
+  sections:[["The table is never ready: gaps, words, columns that do not compare",3],["Everything inside the pipeline",14],["What a linear regression model is doing",20],["More complexity: polynomial features and regularisation",29]],
+  tiers:[["Core","fill the gaps, encode the words, build a pipeline, score it with R² and RMSE"],["Stretch","the gap experiment at 20% and 40%, and your model in one plot"],["Challenge","the polynomial curve, rescued with ridge and lasso, then a question for week 5"]],
+  links:[
+   {k:"Slides", t:"Lecture slides (PDF)", u:pdfUrl(4), sm:"36 slides"},
+   {k:"Workshop", t:"Workshop", u:"https://colab.research.google.com/drive/1Tx7fHRlyQPh4GDdnhnd9UDQ2v1RSQp1V", cls:"ws"},
+   {k:"Solutions", t:"Solutions", u:"https://colab.research.google.com/drive/1Z_AdhLsjO3Ob8QlHXT-mRc7Rl-m3gc0c", cls:"sol"},
+   {k:"Guide", t:"Hamilton GPU guide (PDF)", u:pdfUrl("H"), sm:"19 pages"}
+  ]},
+ {n:5, c:"var(--t-build)", short:"Trees, neighbours, interpretability", title:"Trees, neighbours and interpretability I", data:"Pima diabetes data, 768 patients",
+  sections:[["The model, parameters and hyperparameters",3],["Four classification models plus logistic regression",6],["Now compare them properly",16],["The comparison, and what it tells you",21],["Reading what the model learned: interpretability",25]],
+  tiers:[["Core","uncover the hidden gaps, fit each of the five models and its settings, then the honest comparison with intervals"],["Stretch","how optimism grows with the number of settings you try, and the interpretability tasks"],["Challenge","what happens when you have too many features"]],
+  links:[
+   {k:"Slides", t:"Lecture slides (PDF)", u:pdfUrl(5), sm:"32 slides"},
+   {k:"Workshop", t:"Workshop", u:"https://colab.research.google.com/drive/17p1dNlRWmxvtl3k5EvZAvU5rd-XlZXTW", cls:"ws"},
+   {k:"Solutions", t:"Solutions", u:"https://colab.research.google.com/drive/1xUohnKcnOfKlfJ53pCYmceKp1waXgJGM", cls:"sol"}
+  ]},
+ {n:6, c:"var(--t-build)", short:"Neural networks and randomness", title:"Neural networks and randomness", data:"Pima diabetes, then 7,500 machine rows",
+  sections:[["What a neural network is",3],["How it learns",9],["Writing one in Keras",13],["Making it work: curves, early stopping, dropout",17],["Is it worth it?",23]],
+  tiers:[["Core","build the six lines on the diabetes data, plot the curves, add early stopping and dropout, then run the same code on 7,500 machine rows"],["Stretch","the learning rate sweep, and the seed spread"],["Challenge","make the network beat logistic regression on the diabetes data, or show why you cannot"]],
+  links:[
+   {k:"Slides", t:"Lecture slides (PDF)", u:pdfUrl(6), sm:"28 slides"},
+   {k:"Workshop", t:"Workshop", u:"https://colab.research.google.com/drive/1HEsJZv9-lORVf8JempDaQd_OliW-HCq0", cls:"ws"},
+   {k:"Solutions", t:"Solutions", u:"https://colab.research.google.com/drive/1pB2socQzuH82YAwP6xh2_ii6TWs8c24Z", cls:"sol"}
+  ]},
+ {n:7, c:"var(--t-build)", short:"Convolutional neural networks", title:"Convolutional Neural Networks (CNN)", data:"clothes images (jackets) and colour photographs",
+  sections:[["Working with 2D images or 1D time series",3],["Convolution",8],["The controls you set: padding, stride, output size, dilation",19],["Depth, parameters and pooling",24],["Building and training: code, augmentation, evaluation",28]],
+  tiers:[["Core","the dense baseline, jackets through a CNN, the pixel shuffle, then every overfitting remedy including batch normalisation"],["Core also","the same stack on colour photographs"],["Stretch","do this week's findings survive on colour?"],["Challenge","take the colour away, then put three identical channels back"]],
+  links:[
+   {k:"Slides", t:"Lecture slides (PDF)", u:pdfUrl(7), sm:"36 slides"},
+   {k:"Workshop", t:"Workshop", u:"https://colab.research.google.com/drive/1waluV_WtBqr3w2Lo5IAnMpr-t0RJp-3w", cls:"ws"},
+   {k:"Solutions", t:"Solutions", u:"https://colab.research.google.com/drive/12_ZDkgcX65fbW8MHWYzRjDk12dOhnsea", cls:"sol"}
+  ]},
+ {n:8, c:"var(--t-build)", short:"Architectures and transfer learning", title:"Architectures and transfer learning", data:"retina images at 28, 64 and 128 pixels, VGG16",
+  sections:[["Models that are not sequential: the Functional API",3],["Resolution, and what it does not fix",8],["The famous architectures",12],["Transfer learning and fine-tuning",26]],
+  tiers:[["Core","week 7's network written both ways, then one graph Sequential cannot express"],["Core also","the retina at 28, 64 and 128, then VGG16 frozen with a head on its 512 features"],["Stretch","unfreeze block 5, then blocks 4 and 5, at 1e-5, and break it on purpose with 1e-3"],["Challenge","an Optuna search on the cached features, and Fashion-MNIST through the same frozen VGG16"]],
+  links:[
+   {k:"Slides", t:"Lecture slides (PDF)", u:pdfUrl(8), sm:"33 slides"},
+   {k:"Workshop", t:"Workshop", u:"https://colab.research.google.com/drive/1Zmk2toZhSy-2vnjWMobpJfD0NcP70B3o", cls:"ws"},
+   {k:"Solutions", t:"Solutions", u:"https://colab.research.google.com/drive/10ematesAd215tTQK7wPf6GB77LrVfaMP", cls:"sol"}
+  ]},
+ {n:9, c:"var(--t-build)", short:"Unsupervised learning, autoencoders", title:"Unsupervised learning and hourglass-shaped networks", data:"clothes images, 392 cars",
+  sections:[["Unsupervised learning: k-means and choosing k",3],["PCA and t-SNE",12],["Hourglass-shaped networks: autoencoder, U-Net, VAE, GAN",23],["Anomaly detection: is this one of ours?",32]],
+  tiers:[["Core","k-means on the clothes with no labels, the elbow and the silhouette, and why neither finds ten"],["Core also","PCA: how many components 90% needs, one image rebuilt from a few"],["Core also","an autoencoder with a 32-number code against PCA, then anomaly detection on the jackets"],["Stretch","the autoencoder at 2, 8, 32 and 128, and t-SNE on PCA components against raw pixels"],["Challenge","the VAE against the autoencoder, and skip connections on a segmentation task"]],
+  links:[
+   {k:"Slides", t:"Lecture slides (PDF)", u:pdfUrl(9), sm:"36 slides"},
+   {k:"Workshop", t:"Workshop", u:"https://colab.research.google.com/drive/12nRHXcMFrZESLJ-DxA5yhyKALNRbUuF9", cls:"ws"},
+   {k:"Solutions", t:"Solutions", u:"https://colab.research.google.com/drive/1Tzabdo4kEVI7w4_ZHUdyi2RksGRJe3E4#scrollTo=w9-001", cls:"sol"}
+  ]},
+ {n:10, c:"var(--t-trust)", short:"Trustworthy AI, bias, explanation", title:"Trustworthy AI, bias, explanation and calibration", data:"clothes images, Pima diabetes, 768 patients",
+  sections:[["Bias and fairness",3],["Explaining the decision: occlusion and Grad-CAM",8],["Can the score be trusted? Calibration",16],["Accountability: privacy, the law, who answers",25]],
+  tiers:[["Core","occlusion written from scratch, then Grad-CAM, on the clothes network"],["Core also","plant your own clue, watch the score rise, then find it"],["Core also","the calibration curve with its bin counts, and a threshold chosen from costs"],["Core also","per-class scores with intervals"],["Stretch","occlusion on a signal, and recalibrating on validation to confirm the AUC does not move"]],
+  links:[
+   {k:"Slides", t:"Lecture slides (PDF)", u:pdfUrl(10), sm:"30 slides"},
+   {k:"Workshop", t:"Workshop", u:"https://colab.research.google.com/drive/13OUJssbjOAUqPm7enbz-WBFMsf-GyI6N", cls:"ws"},
+   {k:"Solutions", t:"Solutions", u:"https://colab.research.google.com/drive/1Tx2PUHLpL9zrXc05CKmVHq07oqpivReq", cls:"sol"}
+  ]}
+];
+
+/* ENTRIES: [group, term, search words, plain summary, refs [[week, pages, main?]], workshop [[week, tier]]] */
+var E = [
+/* ---- DATA AND FEATURES ---- */
+["data","Sample, feature, target, model, parameter","label row column input output vocabulary words you will hear every week","The vocabulary used every week: a sample is one row, a feature is an input column, the target is the answer to predict. Parameters are fitted by the model, hyperparameters are set by you before training.",[[1,"23",1],[5,"5"]],[]],
+["data","Kinds of data","numerical categorical time series text images tabular","Five kinds of data you will meet: numbers, categories, time series, text and images. The kind decides how you encode it and how you split it.",[[1,"24",1]],[]],
+["data","One-hot encoding","categorical dummy variables encode words origin get_dummies OneHotEncoder","Turn a category into one 0/1 column per value so the model does not read an order into it. Numbering usa=1, europe=2, japan=3 invents an order.",[[1,"25",1],[4,"11-12",1]],[[4,"Core"]]],
+["data","Ordinal variables","ordered categories small medium large severity grade ordinal encoding","If categories really are ordered and evenly spaced, plain numbering is correct and one-hot would throw information away.",[[4,"12",1]],[]],
+["data","Cyclical values (sin and cos encoding)","angle time of day wind direction bearing phase circular day of year","Values that wrap around, such as 359 degrees and 1 degree, need two columns, sin and cos, so the circle closes.",[[4,"13",1]],[]],
+["data","Missing values and what to do about them","nan null gaps dropna fillna drop rows mean median impute deal with missing","Count the gaps, check where they sit and why they are missing, then choose drop, mean or median. With 6 gaps it does not matter, with many it does. Write down what you did and why.",[[4,"5-10",1],[5,"18"]],[[4,"Core"],[4,"Stretch"],[5,"Core"]]],
+["data","Missing values hidden as zeros","zero impossible insulin disguised placeholder 0 -999","In the diabetes data 652 values were zeros that cannot be real, such as zero insulin. No tool warns you, so check each column for impossible values.",[[5,"18",1]],[[5,"Core"]]],
+["data","Imputation (SimpleImputer)","fill gaps strategy median mean SimpleImputer","Filling missing values inside a pipeline so it is re-fitted on training rows only in every fold.",[[4,"16",1],[5,"19"]],[[4,"Core"]]],
+["data","Scaling and standardising features","StandardScaler MinMaxScaler normalise normalize standardise z-score mean 0","Linear regression does not care about scale, but nearest neighbours and neural networks do. Put a StandardScaler in the pipeline and you never have to remember which is which.",[[4,"17-18",1],[5,"19"],[6,"5"]],[]],
+["data","Pipelines (make_pipeline)","sklearn pipeline imputer scaler model steps order fit cross_val_score","A list of steps treated as one model: impute, then scale, then fit. Every step is refitted inside each cross-validation fold, which stops leakage.",[[4,"15-16",1],[5,"19"],[1,"21"]],[[4,"Core"]]],
+["data","Polynomial features","degree squares products nonlinear regression PolynomialFeatures curve","Add squares and products as extra columns so a linear model can fit a curve. Six columns become 27 at degree 2 and 83 at degree 3, which invites overfitting.",[[4,"31-32",1],[5,"10"]],[[4,"Challenge"]]],
+["data","Feature engineering, selection and extraction","feature selection feature extraction new columns derived features","Feature selection keeps some original columns. Feature extraction, such as PCA, builds new columns from weighted mixes of all of them.",[[4,"3",1],[9,"18",1]],[[4,"Core"]]],
+["data","Correlated columns (collinearity)","multicollinearity correlation pearson redundant features unstable coefficients","When two columns say nearly the same thing, a model can shift weight between them freely, so coefficients become unstable.",[[5,"30",1],[9,"18"]],[]],
+["data","Where did the data come from","provenance dataset documentation units labels collected bias domain","Ask who collected the data, when and where, what the units and labels mean, and who or what is missing. 398 US cars from 1970 to 82 say little about a 2026 hybrid.",[[1,"35",1],[10,"6"]],[]],
+
+/* ---- SPLITTING AND HONEST TESTING ---- */
+["split","Train and test split (holdout)","train_test_split 70/30 hold-out test set unseen data","Train on 70%, test once on the 30% the model has never seen. Testing on training data measures memory, not understanding.",[[1,"29-30",1],[2,"6"]],[[1,"Core"],[2,"Core"]]],
+["split","One split is a lottery","random split variance repeated splits spread of scores representative","A single split can be too easy or too hard and gives no sign of its own reliability. Split many times and report the spread as well as the mean.",[[2,"7-8",1]],[[2,"Stretch"]]],
+["split","Shuffle before you split","shuffle=True ordered file sorted data random_state","Data files are rarely in random order. Shuffle first, except when the data is a time series.",[[2,"10-11",1],[1,"30"]],[[2,"Core"]]],
+["split","Time series: split by date, do not shuffle","temporal sensor forecasting future cut-off vibration time order","For data recorded over time, train on everything before a cut-off and test on everything after, so the model predicts what it has not seen.",[[2,"12",1]],[]],
+["split","Cross-validation (k-fold)","cv k-fold folds cross_val_score KFold mean and spread five folds shuffle","Every row gets a turn in the test fold. Five scores, not one: report the mean with the spread. This module uses k=5 with shuffle=True.",[[2,"13-16",1],[5,"5"]],[[2,"Core"]]],
+["split","Grouped splits (GroupKFold)","group patient id repeated measurements both eyes same specimen GroupShuffleSplit leakage","If something was measured more than once, keep every row of a group on one side of the split. Name the group, then pass groups= to the splitter.",[[2,"19-23",1]],[[2,"Core"],[2,"Stretch"]]],
+["split","Data leakage","leak information crossing the split compute after splitting contamination train test contamination","If the training side learned anything about the test side, the score is too good. Three routes: near-copies, a skewed split, and numbers worked out before splitting. Split first, then work things out on training rows only.",[[2,"24-26",1],[1,"30"],[4,"16"]],[[2,"Core"],[3,"Challenge"]]],
+["split","Validation set versus test set","tuning hyperparameters test set used once spent training validation three parts","Training fits parameters, validation chooses settings, test reports the final number once. Choosing settings on the test set makes the score describe your choices.",[[2,"27-29",1],[5,"5"]],[[5,"Stretch"]]],
+["split","Stratified splitting","stratify=y StratifiedKFold class balance rare class proportion","Keep the same share of each class in every part. With few failures a random split can leave a fold with almost none. Classification only.",[[3,"29",1]],[]],
+["split","Underfitting, overfitting, bias and variance","too simple too complex memorising high bias high variance train score test score gap","Too simple: poor on training and new data. Too complex: excellent on training, poor on new data. The best model has the lowest error on data it has never seen.",[[2,"32",1],[1,"33"],[4,"32"],[5,"10"]],[[4,"Challenge"]]],
+["split","Spotting overfitting from curves","training and validation curves loss accuracy gap learning curve epochs","If training keeps improving while validation stalls or turns up, the model is memorising. The distance between the two curves is the overfitting.",[[6,"18",1],[7,"30",1]],[[6,"Core"],[7,"Core"]]],
+["split","Imbalanced data (rare classes)","imbalance imbalanced unbalanced rare failures class_weight skewed minority","When failures are rare, accuracy and ROC AUC flatter the model. Use precision-recall, stratify the splits, and in networks use class_weight.",[[3,"25-28",1],[6,"21",1],[1,"32"]],[]],
+
+/* ---- METRICS AND UNCERTAINTY ---- */
+["metric","Accuracy and why it misleads","accuracy 99% useless baseline always healthy","A model that always says healthy is 99% accurate and finds 0 of the faulty pumps. One number is never enough.",[[1,"32",1],[3,"3-5",1]],[]],
+["metric","Confusion matrix","TP FP FN TN true positive false positive false negative true negative four boxes","The four boxes of predicted against actual: true and false positives, true and false negatives. Every classification metric comes from these.",[[3,"6",1],[3,"15"]],[[3,"Core"]]],
+["metric","Precision, recall, sensitivity, specificity, F1","precision recall sensitivity specificity f1 false alarm miss rate TPR","Precision: when it alarms, how often is it right. Recall (sensitivity): of the real failures, how many it caught. Specificity: of the healthy ones, how many it left alone. Pick by the cost of each error, before you see scores.",[[3,"8-9",1],[3,"12"]],[[3,"Core"]]],
+["metric","Why a good test can still be wrong most times (base rate)","base rate prevalence positive predictive value 90% sensitive 91% specific rare disease","With rare failures, even a 90% sensitive and 91% specific detector raises mostly false alarms. The same model at a site with a different failure rate behaves differently.",[[3,"10-16",1]],[]],
+["metric","Threshold (decision cut-off)","threshold 0.5 default cut-off operating point move the dial probability to decision","A model returns a score, not a decision. Moving the threshold changes every measure, and 0.5 is a default, not a law. Always quote the threshold with precision and recall.",[[3,"17-19",1],[5,"7"]],[[3,"Core"]]],
+["metric","ROC curve and AUC","roc auc area under curve false positive rate true positive rate receiver operating","ROC shows every threshold at once. AUC is how often a failing item gets a higher score than a healthy one: 0.5 is a coin toss. When curves cross, the higher AUC can mislead.",[[3,"20-23",1]],[[3,"Core"]]],
+["metric","Choosing an operating point","operating point trade-off budget call-outs miss rate maintenance","Start from what you can afford (false alarms) or what you must catch (recall), read the threshold off the curve.",[[3,"21",1]],[]],
+["metric","Precision-recall curve (PR AUC)","pr curve pr auc average precision imbalanced rare","Better than ROC when failures are rare: ROC AUC 0.92 against PR AUC 0.51 on the same model. The honest floor for PR is the failure rate.",[[3,"26-28",1]],[[3,"Stretch"]]],
+["metric","Confidence intervals and the bootstrap","bootstrap resample 95% interval uncertainty error bars ci percentile","Resample the test set with replacement, score each draw, and take the middle 95%. Works for any score. Report 0.92 with its interval, for example 0.88 to 0.96.",[[3,"30-33",1],[5,"22-24"],[8,"9-10"]],[[3,"Core"],[5,"Core"]]],
+["metric","What decides the width of an interval","width sample size number of failures wide interval small data","What matters is how many failures you saw, not how many items you tested. Small data gives wide intervals: report them anyway.",[[3,"34",1]],[]],
+["metric","Is model A really better than model B","compare two models difference interval straddles zero significant","Put an interval on the difference. If it straddles zero, better is not proven. Four of five models can be indistinguishable.",[[3,"35",1],[5,"22-24",1]],[[5,"Core"]]],
+["metric","R-squared, RMSE and residual sum of squares","r2 rmse rss residual mean squared error regression score coefficient of determination","R² compares your model to always predicting the average: 1 is perfect, 0 is no better, below 0 is worse. RMSE is in the units of the target.",[[4,"22",1],[4,"26-27",1]],[[4,"Core"]]],
+["metric","Choosing a metric is a judgement","goodhart objective proxy cost of care hiring tool amazon health risk","When a measure replaces the objective, the model optimises the wrong thing. Examples: a hiring tool trained on past hires, a health model using cost as a stand-in for illness.",[[3,"36-37",1],[3,"9"]],[]],
+["metric","Report a network over several seeds","random seed run to run variation spread noise reproducibility seeds","One run is one draw. Train several times with different seeds and report the spread. Ahead only counts if ahead by more than the noise.",[[6,"24-25",1],[7,"34"]],[[6,"Stretch"]]],
+
+/* ---- MODELS AND TUNING ---- */
+["models","Linear regression","line fit least squares residuals coefficients slope intercept ols","The fitted line is the one with the smallest sum of squared residuals. Each coefficient says how far the prediction moves when that column moves by one.",[[4,"20-22",1],[4,"30"]],[[4,"Core"]]],
+["models","Gradient descent and the learning rate","gradient descent optimisation step size minimise loss local minimum","Feel which way is downhill and take a small step, repeated. The step size is the one decision you make: too large overshoots, too small crawls.",[[4,"23-25",1],[6,"10-11",1]],[]],
+["models","Lasso (L1) regularisation","l1 lasso LassoCV penalty shrink coefficients to zero feature selection alpha sparse","Lasso adds alpha times the sum of absolute coefficients. It shrinks some coefficients exactly to zero, which removes those columns, so use it when you want the model to choose columns. LassoCV picks alpha by cross-validation.",[[4,"33-34",1],[5,"14"],[6,"19"],[7,"32"]],[[4,"Challenge"]]],
+["models","Ridge (L2) regularisation","l2 ridge RidgeCV penalty shrink coefficients alpha weight decay squared","Ridge adds alpha times the sum of squared coefficients. It shrinks every coefficient towards zero and is the usual first choice. Too much alpha underfits, none overfits.",[[4,"33-34",1],[5,"14"],[6,"19"],[7,"32"]],[[4,"Challenge"]]],
+["models","Regularisation in general","regularization regularisation penalty alpha C shrink large coefficients overfitting","A penalty that makes a large coefficient expensive so the fit uses one only where the data insists. In logistic regression and SVM the knob is C: a lower C is a heavier penalty.",[[4,"33-34",1],[5,"14"],[6,"19"],[7,"32"]],[[4,"Challenge"]]],
+["models","Choosing alpha, C and other settings","alpha tuning cross-validate hyperparameter search RidgeCV GridSearchCV","Hyperparameters have no loss function, so you choose them by measurement. Cross-validate inside the training rows and keep the test set away.",[[4,"34",1],[5,"5",1],[5,"14"]],[[5,"Core"]]],
+["models","K nearest neighbours (KNN)","knn k neighbours distance vote lazy similar n_neighbors","Find the k most similar training rows and vote or average. There is no model to fit, all the cost is at prediction time. Scaling matters hugely.",[[5,"8",1],[4,"28"],[4,"18"],[5,"10"]],[[5,"Core"]]],
+["models","Logistic regression","logistic sigmoid probability classifier linear classification coefficient log loss","Last week's regression bent into a classifier: a sigmoid turns the score into a probability, then a threshold decides. Its coefficients are readable.",[[5,"7",1],[5,"15"],[5,"27"]],[[5,"Core"]]],
+["models","Decision trees","decision tree depth max_depth min_samples_leaf gini entropy flowchart splits","A flowchart of yes/no questions the computer writes. Depth is the hyperparameter: deeper memorises. Readable, but the biggest weakness is overfitting.",[[5,"9-10",1],[5,"14"]],[[5,"Core"]]],
+["models","Random forests","random forest bagging ensemble many trees n_estimators max_features","Hundreds of deliberately different trees that vote: each is trained on a bootstrap sample and sees random features at each split. Strong, but you lose the readable flowchart.",[[5,"11",1],[5,"14"]],[[5,"Core"]]],
+["models","Support vector machines (SVM)","svm support vector machine kernel C gamma margin rbf svc boundary","Chooses the boundary with the widest empty gap between classes. The points on the edge are the support vectors. A kernel bends the space first. Hyperparameters: C (how much it minds a misclassified point) and gamma (how far one point's influence reaches), searched together.",[[5,"12-14",1],[5,"15"]],[[5,"Core"]]],
+["models","Hyperparameters of each model","settings table C n_neighbors max_depth n_estimators gamma what each controls","One table of the settings worth searching for logistic regression, KNN, tree, forest and SVM, with what a lower or higher value does.",[[5,"14",1]],[[5,"Core"]]],
+["models","Grid search","gridsearchcv grid combinations exhaustive search 400 fits pipeline inside","Fit every combination of the values you list, once per fold. Put the pipeline inside the search. It runs out fast: 80 combinations times 5 folds is 400 fits.",[[5,"19",1]],[[5,"Core"]]],
+["models","Optuna (smarter hyperparameter search)","optuna trials bayesian search hyperparameter optimisation tpe","Picks each trial based on how earlier trials scored. Ten trials came within 0.0003 of grid search in a quarter of the fits.",[[5,"20",1],[8,"33"]],[[8,"Challenge"]]],
+["models","What each model hands back and minimises","log loss cross-entropy gini entropy probability output loss function","Logistic regression minimises log loss, KNN has no loss, a tree minimises how mixed each group is. Useful when you must explain a model.",[[5,"15",1]],[]],
+["models","Choosing between models","which model to pick comparison interpretability speed clinician justify","If scores are indistinguishable, choose on interpretability, speed, size or trust in a new dataset. Those are engineering judgements you defend.",[[5,"22-24",1],[6,"25-26"]],[[5,"Core"]]],
+
+/* ---- NEURAL NETWORKS ---- */
+["nn","Neuron, layer and depth","neuron weights bias layer hidden units deep input output","A neuron is a weighted sum plus an activation, the same as logistic regression. A layer is several neurons on the same inputs. Deep just means several layers.",[[6,"3-5",1],[6,"8"]],[[6,"Core"]]],
+["nn","Activation functions (ReLU, sigmoid, softmax)","relu sigmoid softmax activation nonlinearity tanh output layer","ReLU in hidden layers, sigmoid at a binary output. Without an activation a hundred layers collapse into one line.",[[6,"6",1],[5,"15"]],[[6,"Core"]]],
+["nn","How a network learns (loss, backprop)","forward propagation back propagation backpropagation loss random start weights training loop","Start with random weights, predict, measure the loss, work out which way is downhill for every weight, step, and repeat.",[[6,"9-10",1]],[]],
+["nn","Learning rate, epoch, batch, optimiser","learning rate epoch batch size adam optimiser optimizer loss binary crossentropy","Epoch: one pass over the training rows. Batch: rows per weight update. Adam with 0.001 is the sensible start. Too large a rate sticks at 0.500, which is guessing.",[[6,"11-12",1],[6,"20"],[8,"31"]],[[6,"Stretch"]]],
+["nn","Writing a network in Keras (Sequential)","keras sequential dense compile fit model.summary code six lines tensorflow","Six lines: a stack of layers, compile with loss and optimiser, fit with epochs and batch size. Scikit-learn habits carry over.",[[6,"13-16",1],[7,"29"]],[[6,"Core"]]],
+["nn","Early stopping","earlystopping patience restore_best_weights stop training validation loss","Stop when validation has not improved for N epochs and rewind to the best. It usually beats just running all the epochs.",[[6,"19-20",1]],[[6,"Core"]]],
+["nn","Dropout","dropout layers.Dropout random units switched off brake overfitting","Switches off a random share of units on every training batch so no single unit becomes essential. It earns its place only when something is running away.",[[6,"19-20",1],[7,"32"]],[[6,"Core"],[7,"Core"]]],
+["nn","The five network hyperparameters","units per layer learning rate epochs batch size dropout defaults measured","Units, learning rate, epochs, batch size and dropout, each measured one at a time against a baseline. Not one change beat the baseline.",[[6,"20",1]],[[6,"Stretch"]]],
+["nn","Class weights for rare classes","class_weight imbalanced rare failures fit weight weighting","One argument in fit makes failures count more. It caught 78 of 85 failures instead of 43, at the cost of more false alarms.",[[6,"21",1]],[]],
+["nn","Saving and loading a model","model.save load_model keras file google drive colab session discarded","Save to Drive, not to /content, because a Colab session is discarded without warning.",[[6,"22",1]],[]],
+["nn","Is a neural network worth it","network versus logistic regression small data tabular rows enough data noise","A network needs enough rows to pin down its parameters. On 768 patients the noise between seeds was wider than the gap to logistic regression.",[[6,"24-26",1]],[[6,"Challenge"]]],
+["nn","Batch normalisation","batchnormalization batch norm normalise layer deep networks gradient flow","Normalises each minibatch to zero mean and unit variance with two learned parameters. It helps very deep stacks, and may not be needed in a shallow network.",[[7,"33",1],[8,"11"]],[[7,"Core"]]],
+["nn","Data augmentation","augmentation flip rotation zoom randomflip more training images","Random flips, rotations and zooms on the training images only. Use only changes that could happen in real data and do not change what the image is.",[[7,"31",1],[7,"32"]],[[7,"Core"]]],
+["nn","Fighting overfitting: the options compared","overfitting remedies dropout L1 L2 augmentation smaller model early stopping compared","Five seeds each: dropout halved the train-validation gap, L1 and L2 did little, augmentation cut the gap but lost accuracy.",[[7,"32",1],[6,"19"],[8,"11"]],[[7,"Core"]]],
+["nn","Functional API (not just Sequential)","functional api graph multiple inputs shared layers skip connections keras.Model","For models that are a graph: several inputs, shared weights, or paths that rejoin. Sequential cannot express these.",[[8,"3-7",1]],[[8,"Core"]]],
+
+/* ---- IMAGES AND CNNS ---- */
+["images","Images as numbers: flatten or convolve","image pixels grid 28x28 flatten vector geometry 784 channels","Flattening an image into one long row throws the geometry away and creates thousands of weights. Convolving keeps neighbours together.",[[7,"4-7",1]],[[7,"Core"]]],
+["images","Convolution and kernels","convolution kernel filter window 1d 2d feature map edges sliding","Slide a small window over the image and ask how similar each part is to the kernel. The same few weights are reused everywhere.",[[7,"8-16",1]],[[7,"Core"]]],
+["images","Convolutional neural networks (CNN)","cnn convolutional layers conv2d feature hierarchy edges textures objects","One kernel finds one kind of feature, so a layer uses several. Early layers learn edges, deeper layers learn textures and whole objects.",[[7,"16-18",1],[7,"25"]],[[7,"Core"]]],
+["images","Padding, stride, dilation and output size","padding same valid stride dilation receptive field output size formula","Output = floor((input + 2 x padding - kernel) / stride) + 1. padding=same keeps the size. Stride shrinks the map. Dilation widens the receptive field without more weights.",[[7,"19-23",1]],[[7,"Core"]]],
+["images","Pooling","maxpooling2d pooling downsample max average reduce feature map","Shrinks the feature map by keeping the max or average of each patch. It has no parameters and cuts what the dense layer must learn.",[[7,"27",1],[7,"21"]],[[7,"Core"]]],
+["images","Counting parameters: CNN against dense","parameters count weights model.summary savings conv2d params","8 kernels of 3x3 on a grey image cost 80 weights, against 12,560 for a 16-unit dense layer on the flattened image.",[[7,"17",1],[7,"26"],[6,"8"]],[[7,"Core"]]],
+["images","Is convolution worth it","cnn versus dense auc seeds worth it spatial","On clothes the CNN scored 0.962 against 0.922 for dense, with non-overlapping ranges. It wins when shape is local and repeats.",[[7,"34-35",1]],[[7,"Core"]]],
+["images","Image resolution","resolution 28 64 128 pixels bigger images retina","On the retina photographs, going from 28 to 64 to 128 pixels did not change the score. The limit was not resolution.",[[8,"8-10",1]],[[8,"Core"]]],
+["images","Famous architectures (VGG, Inception, ResNet, MobileNet, transformers)","vgg inception resnet mobilenet transformer attention backbone vision transformer patches skip connections efficientnet","What each family fixed: plain stacks (VGG), multi-branch blocks (Inception), skip connections (ResNet), efficient designs (MobileNet), attention (transformers).",[[8,"12-25",1]],[]],
+["images","Transfer learning and feature extraction","transfer learning pretrained frozen features vgg16 imagenet 512 features backbone head","Reuse a network trained on 1.2 million photographs, freeze it, and train only a small head on its 512 features. Cheap, and good when you have few labels.",[[8,"26-30",1],[9,"18-19"]],[[8,"Core"]]],
+["images","Fine-tuning","fine-tune unfreeze blocks small learning rate 1e-5 unfreeze last block","Unfreeze the last blocks and continue at a much smaller learning rate. A big rate can destroy what you loaded. Validation favoured unfreezing more, the test set did not.",[[8,"29",1],[8,"31",1]],[[8,"Stretch"]]],
+["images","Segmentation, U-Net and Dice","segmentation unet u-net mask pixel label dice overlap skip connections","Label every pixel. A U-Net is an autoencoder with skip connections that copy full-size maps across. Dice measures overlap with the true mask.",[[9,"26-27",1],[1,"28"]],[[9,"Challenge"]]],
+
+/* ---- UNSUPERVISED AND GENERATIVE ---- */
+["unsup","Supervised, unsupervised, reinforcement","types of learning classification regression segmentation labels no labels","Supervised learns from known answers, unsupervised finds structure without answers, reinforcement learns from rewards. Three supervised tasks: classification, regression, segmentation.",[[1,"27-28",1],[9,"2-3"]],[]],
+["unsup","k-means clustering","kmeans k-means cluster centroids expectation maximisation groups unlabelled","Assign each point to the nearest centre, recompute the centres, repeat. Always converges, not always to the best answer. It finds the groups the data has, not the groups the labels name.",[[9,"4-8",1]],[[9,"Core"]]],
+["unsup","Choosing k: elbow and silhouette","elbow silhouette choose k number of clusters within-cluster sum of squares","The within-cluster sum of squares always falls as k rises, so look for the bend. The silhouette scores how well separated clusters are. Neither found ten on the clothes.",[[9,"9-10",1]],[[9,"Core"]]],
+["unsup","Spectral clustering","spectral clustering graph connectivity nonconvex shapes","Clusters by connectivity in a graph of near neighbours rather than distance to a centre, so it makes no assumption about cluster shape.",[[9,"11",1]],[]],
+["unsup","PCA (principal component analysis)","pca principal components variance explained dimensionality reduction components 90% denoising","Finds the directions that hold the most variance. Uses: reduce dimensions (90% needed 83 of 784), visualise, extract features, denoise.",[[9,"13-20",1]],[[9,"Core"]]],
+["unsup","t-SNE","tsne t-sne perplexity embedding visualisation 2d neighbours","Draws a 2D picture that keeps neighbours together. It has no components, so it cannot be used for supervised learning. Run PCA first, then t-SNE.",[[9,"21-22",1]],[[9,"Stretch"]]],
+["unsup","Autoencoder","autoencoder encoder decoder bottleneck code latent hourglass reconstruction","Trained so the output equals the input through a narrow code. The code size sets how much is kept.",[[9,"24-25",1]],[[9,"Core"],[9,"Stretch"]]],
+["unsup","VAE and GAN (generating new data)","vae gan generative generator discriminator latent mode collapse variational interpretable interpretability factors of variation disentangled","A VAE encodes a cloud rather than a point so you can sample new images. Different latent dimensions can encode interpretable factors of variation. A GAN trains a generator against a discriminator and can suffer mode collapse.",[[9,"28-31",1]],[[9,"Challenge"]]],
+["unsup","Anomaly detection","anomaly novelty out-of-distribution outlier detection normal threshold flag","Learn what normal looks like, score how far a new item is, and flag it if it passes a threshold. Different detectors notice different changes.",[[9,"32-34",1]],[[9,"Core"]]],
+
+/* ---- TRUST AND INTERPRETABILITY ---- */
+["trust","When to trust a model: five questions","trust deploy safe silently fails five questions responsible","Tested on unseen data? How sure are we of the score? Does it work somewhere new? What is it looking at? Who is harmed if it is wrong?",[[1,"34",1],[1,"3"]],[]],
+["trust","When machine learning is the right tool","good fit poor fit rules too complex formula already works few examples","Good fit: rules too complex to write, plenty of labelled examples. Poor fit: a known formula works, very few examples, nobody can check answers.",[[1,"13",1],[1,"11-12"]],[]],
+["trust","Domain shift: does it work somewhere new","domain shift new site different dataset generalise external validation distribution shift","A model trained on one dataset may fail on data collected elsewhere. The same detector behaves differently at a site with another failure rate.",[[1,"34-35",1],[3,"16"],[5,"30"]],[]],
+["trust","Interpretability: global and local","interpretable explain why this patient global local explainability what the model uses","Global: which columns does the model use in general. Local: why was this patient flagged.",[[5,"26",1],[10,"9-10"]],[[5,"Stretch"]]],
+["trust","Reading coefficients","coefficients plain english odds one sd up logistic effect size","Turn a coefficient into a plain change in probability: one standard deviation more glucose moved risk from 30% to 54%.",[[5,"27",1]],[[5,"Stretch"]]],
+["trust","Feature importance and permutation importance","feature importance permutation importance random forest built-in shuffle column","Permutation importance shuffles one column and measures how much worse the model gets. Prefer it to the built-in version, which flatters every column.",[[5,"28",1]],[[5,"Stretch"]]],
+["trust","SHAP","shap shapley interpretable interpretability explain one prediction local explanation contribution base rate","Splits one patient's prediction into contributions from each column, and averaged over everyone gives a global ranking.",[[5,"29",1],[9,"18"]],[[5,"Stretch"]]],
+["trust","A coefficient is not a cause","causation association correlation not causal zero coefficient unstable","The model saw an association in 768 people, nothing more. Correlated columns share weight, and a near-zero coefficient is not proof of irrelevance.",[[5,"30",1]],[]],
+["trust","Responsible AI and harm from the wrong measure","responsible ethics bias fairness harm deployed hiring algorithm health","Real systems that optimised the wrong proxy. A model is judged by who is harmed when it is wrong, not only by its score.",[[3,"37",1],[1,"34"],[10,"4-5"]],[]],
+
+["trust","Bias and fairness: where it comes from","bias fairness target bias historical bias proxy hiring cv women sex race ethnicity postcode removing sensitive attribute why metrics stay quiet","Bias enters through what the model is asked to predict and what history it learns from. A health model that predicted cost, not need, ranked Black patients as healthier than they were. Removing sex and race does not help, because the model recovers them from a postcode, a college or a sport.",[[10,"4-5",1]],[[10,"Core"]]],
+["trust","Who decided the labels (label bias)","labels who labelled annotator instructions paid collected why angry surprised expression subjective","Even a careful label is a choice. Ask how it was labelled, against what instructions, by whom, and why the data was collected. A higher accuracy answers none of those questions.",[[10,"6",1]],[]],
+["trust","Fairness report: score each group","fairness report subgroup group sensitivity specificity ethnicity sex age interval disparity per group who is missed","One overall score hides who is missed. Report each group with its size and its interval. A small group gives a wide interval, so the disparity can be real or can be noise, and you must say which.",[[10,"7",1]],[[10,"Core"]]],
+["trust","Why explanation is an ethical duty","explanation ethical obligation contest defend clear by design explained afterwards probe interpretable accountable","A decision that cannot be accounted for cannot be contested by the person it affects or defended by the engineer. Some models can be read directly. Others have to be probed afterwards with modified inputs.",[[10,"9-10",1]],[]],
+["trust","Occlusion map (where did the model look)","occlusion saliency heatmap cover square mask sliding window where not why region importance image explanation","Cover a small square, re-run the model, and record how far the score falls, then slide the square over the picture. It needs only the model's output, so it works on any model. It shows where, not why, and two maps can look alike for a right answer and a confident mistake.",[[10,"11-12",1]],[[10,"Core"],[10,"Stretch"]]],
+["trust","Occlusion on a signal","occlusion signal time series window burst fault knocks localise one dimensional","The same method on a 1D signal: cover a stretch and watch the score. On 256-sample readings the peak landed within 16 samples of the burst in 58 of 60 faulty readings, and a healthy reading showed nothing standing out.",[[10,"13",1]],[[10,"Stretch"]]],
+["trust","Grad-CAM","grad-cam gradcam gradient class activation map last convolutional layer heatmap cnn only fast","Weights the last convolutional layer's activation maps by their gradients, adds them and enlarges the result. About seven times faster than occlusion, but only inside a CNN, at the resolution of that layer, and it needs enough maps: week 7's 16-map network gives almost nothing.",[[10,"14-15",1]],[[10,"Core"]]],
+["metric","Confidence: similar accuracy, different certainty","confidence overconfident neural network scores spread sure accuracy same different hesitate never hesitates","Four models with accuracy within five points answered very differently. The network put 212 of 231 patients below 0.2 or above 0.8, as if certain.",[[10,"16-18",1]],[]],
+["metric","Calibration (can you believe the probability)","calibration calibrated overconfident reliable probability trust probability 0.7 means 70% honest confident wrong","Accuracy says how often a model is right. Calibration says whether its probability can be believed: of the cases given 0.7, about 70% should be YES. An overconfident model is just as sure when it is wrong.",[[10,"20",1],[10,"16-19"],[10,"24"]],[[10,"Core"]]],
+["metric","Brier score","brier score mean squared error probability calibration and accuracy together lower is better","Mean of (p minus y) squared, from 0 to 1, lower is better. It rewards calibration and accuracy together, so a confident wrong answer costs far more than a hesitant one.",[[10,"21",1]],[[10,"Core"]]],
+["metric","Expected calibration error (ECE)","ece expected calibration error bins weighted gap avg predicted share yes","Sort predictions into bins by probability, compare the share that were YES with the average probability given in each bin, and weight each gap by how many cases the bin holds. 0 is perfect.",[[10,"22",1]],[[10,"Core"]]],
+["metric","Calibration curve (reliability diagram)","calibration curve reliability diagram bins diagonal avg p avg y observed fraction bin counts","One point per bin: average predicted probability across, share that were YES up. The diagonal is perfect calibration. Show the number of cases in each bin, because a point from a few cases means little.",[[10,"23",1]],[[10,"Core"]]],
+["metric","Recalibration (fix confidence without retraining)","recalibrate recalibration platt scaling isotonic correction validation auc unchanged order","A two-parameter correction fitted on validation patients cut the calibration error from 0.234 to 0.035 and left AUC at 0.7626, because it cannot change the order of the patients.",[[10,"24",1]],[[10,"Stretch"]]],
+["trust","Anonymisation and pseudonymisation","anonymisation pseudonymisation anonymised personal data uk gdpr linkage attack identifiable postcode date of birth key rare disease","Pseudonymised data is still personal data, because a separate key can restore identity. Anonymised data is outside UK GDPR only if nobody is identifiable by reasonably likely means. Watch for linkage, hidden identifiers in file names or scans, and rare cases.",[[10,"26",1]],[]],
+["trust","Privacy, consent, UK GDPR and federated learning","privacy consent gdpr federated learning right to withdraw delete record generated data memorise training image data protection","Consent must cover reuse. A generator can reproduce a training image. Label generated material and never use it as evidence. Federated learning keeps data in place, but updates can leak. Deleting a record does not remove its influence, so exclude it from future training and log which model versions used it.",[[10,"27",1]],[]],
+["trust","Accountability: who answers when it is wrong","accountability responsibility liability missed diagnosis human in the loop de-skilling monitoring drift deployed who is responsible","Developer, manufacturer, hospital or clinician? A human in the loop only works if the person still checks and does not over-rely on the output. After deployment, monitor performance and model drift.",[[10,"28",1]],[]],
+
+/* ---- COURSE AND TOOLS ---- */
+["tools","Using AI tools responsibly in the coursework","ai use declare chatgpt claude copilot box 4 critique ai suggestion allowed rules","Allowed: clearer writing and more efficient code. Box 4 asks you to critique one AI suggestion. Declare any use. Analysis, results and words are yours. Whoever uses the tool answers for the result.",[[1,"8",1],[1,"2"]],[]],
+["tools","Hamilton GPU guide (Durham HPC)","hamilton gpu hpc cluster h200 portal jupyter ssh slurm request access account colab vs hamilton vram cpu vs gpu","Durham's Hamilton cluster for bigger deep learning jobs. The guide covers CPU against GPU, Colab against Hamilton GPUs, requesting an account, and running Jupyter through the browser portal. Colab free is enough for the workshops and coursework.",[["H","2",1],["H","5"],["H","6"],["H","7-8"],["H","19"]],[]],
+["tools","Colab, free compute and the NCC cluster","colab free cpu gpu google drive ncc hamilton compute credits","Workshops run on free Colab CPU in minutes and all coursework marks are reachable without paid credits. NCC is Durham's cluster, optional. The Hamilton GPU guide is a separate PDF.",[[1,"7",1],[6,"22"]],[]],
+["tools","The AI toolbox breaks","notebooklm consensus edison segment anything toolbox 3 minute break","A three-minute tool demo each week: NotebookLM, Consensus, Edison, Segment Anything and others.",[[1,"18-20",1],[2,"17-18"],[3,"24"],[4,"19"]],[]],
+["tools","Assessment: weekly rhythm and deadline","assessment deadline 25 january 2027 100% coursework hours brief lecture workshop solutions","Coursework is 100% of the mark, about 100 hours, due 25 Jan 2027. Each week: a 5 minute brief, a 1 hour lecture, a 1 hour workshop, solutions the next day.",[[1,"5-6",1]],[]]
+];
+
+
+var state = {g:"all", q:""};
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function pgLabel(p){ return p.indexOf("-")>-1 ? "slides "+p : "slide "+p; }
+
+function refHtml(r, grpColor){
+  var w=r[0], p=r[1], main=r[2];
+  var lab = (w==="H" ? "Hamilton guide" : "Wk "+w)+(p ? " · "+pgLabel(p) : "");
+  return '<a target="_blank" rel="noopener" class="ref'+(main?' main':'')+'" style="--c:'+grpColor+'" href="'+esc(pdfUrl(w,p))+'" title="Opens '+(w==="H"?'the Hamilton guide':'the week '+w+' slides')+' (PDF)'+(p?', opens at '+pgLabel(p):'')+'">'+esc(lab)+'</a>';
+}
+function wsHtml(x){
+  var w=x[0], tier=x[1];
+  return '<a class="ref ws" style="--c:var(--muted)" href="#week-'+w+'" title="Week '+w+' workshop, '+esc(tier)+' tier">Workshop wk '+w+' · '+esc(tier)+'</a>';
+}
+
+function renderStrip(){
+  document.getElementById("strip").innerHTML = WEEKS.map(function(w){
+    return '<a href="#week-'+w.n+'" style="--c:'+w.c+'"><b>WEEK '+w.n+'</b><span>'+esc(w.short)+'</span></a>';
+  }).join("");
+}
+
+function renderChips(){
+  var host = document.getElementById("chips");
+  var items = [["all","All areas"]].concat(Object.keys(GROUPS).map(function(k){return [k,GROUPS[k].name];}));
+  host.innerHTML = items.map(function(it){
+    var dot = it[0]==="all" ? "" : '<span class="dot" style="--c:'+GROUPS[it[0]].c+'"></span>';
+    return '<button type="button" class="chip" data-g="'+it[0]+'" aria-pressed="'+(state.g===it[0])+'">'+dot+esc(it[1])+'</button>';
+  }).join("");
+  host.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){ state.g = b.getAttribute("data-g"); renderChips(); renderEntries(); });
+  });
+}
+
+function matches(e, q){
+  if(!q) return true;
+  var hay = (e[1]+" "+e[2]+" "+e[3]+" "+GROUPS[e[0]].name).toLowerCase();
+  var parts = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return parts.every(function(p){ return hay.indexOf(p)>-1; });
+}
+
+function renderEntries(){
+  var q = state.q.trim();
+  var host0 = document.getElementById("entries");
+  if(!q && state.g==="all"){
+    document.getElementById("count").textContent = E.length+" subjects indexed";
+    host0.innerHTML = '<div class="noresult" style="grid-column:1/-1">Type a subject above, or pick an area, to see where it is taught.</div>';
+    return;
+  }
+  var list = E.filter(function(e){ return (state.g==="all" || e[0]===state.g) && matches(e,q); });
+  document.getElementById("count").textContent = list.length+" of "+E.length+" subjects";
+  var host = document.getElementById("entries");
+  if(!list.length){
+    host.innerHTML = '<div class="noresult" style="grid-column:1/-1">No subject matches "'+esc(q)+'". Try one word, or clear the area filter. You can also search the lecture PDFs directly: open any week below and use Ctrl+F or Cmd+F.</div>';
+    return;
+  }
+  host.innerHTML = list.map(function(e){
+    var g = GROUPS[e[0]];
+    var refs = e[4].map(function(r){return refHtml(r,g.c);}).join("");
+    var ws = e[5].map(wsHtml).join("");
+    return '<article class="entry" style="--c:'+g.c+'"><span class="grp">'+esc(g.name)+'</span><h3>'+esc(e[1])+'</h3><p>'+esc(e[3])+'</p><div class="refs">'+refs+ws+'</div></article>';
+  }).join("");
+}
+
+function renderWeeks(){
+  document.getElementById("weekList").innerHTML = WEEKS.map(function(w){
+    var secs = w.sections ? '<h4>Lecture covers</h4><ol>'+w.sections.map(function(s){
+      return '<li>'+esc(s[0])+'<span class="pg">slide '+s[1]+'</span></li>';
+    }).join("")+'</ol>' : (w.n===0 ? '<h4>This week</h4><p style="margin:0">A Python readiness check and a catch-up notebook. There is no lecture.</p>' : '<h4>This week</h4><p style="margin:0">Lecture outline to be added when the week 10 slides are shared.</p>');
+    var tiers = w.tiers ? '<h4>Workshop tiers</h4><ul class="tier">'+w.tiers.map(function(x){return '<li><b>'+esc(x[0])+':</b> '+esc(x[1])+'</li>';}).join("")+'</ul>' : "";
+    var links = w.links.map(function(l){
+      var small = l.sm ? '<small>'+esc(l.sm)+'</small>' : "";
+      if(l.off) return '<div class="lk off '+(l.cls||"")+'"><span class="k">'+esc(l.k)+'</span>'+esc(l.t)+'</div>';
+      return '<a class="lk '+(l.cls||"")+'" href="'+esc(l.u)+'"'+(/\.pdf/.test(l.u)?' target="_blank" rel="noopener"':'')+'><span class="k">'+esc(l.k)+'</span>'+esc(l.t)+small+'</a>';
+    }).join("");
+    return '<article class="week" id="week-'+w.n+'" style="--c:'+w.c+'">'
+      + '<div class="wk-head"><div class="wk-num">Week '+w.n+'</div><h3 class="wk-title">'+esc(w.title)+'</h3><div class="wk-meta">Data: '+esc(w.data)+'</div></div>'
+      + '<div class="wk-body"><div>'+secs+tiers+'</div><div><h4>Links</h4><div class="links">'+links+'</div></div></div></article>';
+  }).join("");
+}
+
+var qEl = document.getElementById("q");
+qEl.addEventListener("input", function(e){ state.q = e.target.value; renderEntries(); });
+document.getElementById("try").querySelectorAll("button").forEach(function(b){
+  b.addEventListener("click", function(){ qEl.value = b.textContent; state.q = b.textContent; renderEntries(); qEl.focus(); });
+});
+renderStrip(); renderChips(); renderEntries(); renderWeeks();
+</script>
+<script>
+try{ if("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && location.hostname.slice(-10)==="github.io"){ navigator.serviceWorker.register("sw.js").catch(function(){}); } }catch(e){}
+</script>
+</body>
+</html>
